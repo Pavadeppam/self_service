@@ -1,0 +1,312 @@
+Below is the principal architect level end-to-end POC architecture using:
+
+Frontend:
+
+* Next.js
+* TypeScript
+* Tailwind CSS
+* shadcn/ui
+* TanStack React Table
+* Lucide Icons
+* Framer Motion
+
+Backend / AI:
+
+* FastAPI
+* sentence-transformers
+* CLIP
+* ChromaDB
+* business-rules
+* scikit-learn
+* OpenCV
+* PyTorch
+
+This architecture is optimized for:
+
+* lightweight POC
+* enterprise scalability direction
+* explainable AI
+* human-in-loop governance
+* retail product attribute onboarding
+
+---
+
+# COMPLETE END-TO-END POC ARCHITECTURE
+
+```text id="q1v6rz"
+┌────────────────────────────────────────────────────────────┐
+│                 PARTNER SELF SERVICE UI                   │
+│                  (NEXT.JS FRONTEND)                       │
+├────────────────────────────────────────────────────────────┤
+│                                                            │
+│  Tech Stack                                                │
+│  ─────────                                                 │
+│  • Next.js (App Router)                                    │
+│  • TypeScript                                              │
+│  • Tailwind CSS                                            │
+│  • shadcn/ui                                               │
+│  • TanStack React Table                                    │
+│  • Lucide Icons                                            │
+│  • Framer Motion                                           │
+│                                                            │
+│                                                            │
+│  SCREEN 1                                                  │
+│  ─────────                                                 │
+│  Upload / Metadata Selection                               │
+│                                                            │
+│  User Actions                                              │
+│  • Select business model                                   │
+│  • Select department/category                              │
+│  • Upload CSV                                              │
+│  • Enter attributes manually                               │
+│  • Upload images                                           │
+│                                                            │
+│  Input Types                                               │
+│  • Attribute name only                                     │
+│  • Attribute + sample values                               │
+│  • Attribute + definition                                  │
+│  • Image requirements                                      │
+│                                                            │
+│                                                            │
+│  SCREEN 2                                                  │
+│  ─────────                                                 │
+│  AI Mapping Workspace                                      │
+│                                                            │
+│  User View                                                 │
+│  • Partner attribute                                       │
+│  • Suggested mapping                                       │
+│  • Confidence                                              │
+│  • AI evidence                                              │
+│  • Accept / Reject / Modify                                │
+│                                                            │
+│                                                            │
+│  SCREEN 3                                                  │
+│  ─────────                                                 │
+│  Review & Approval                                         │
+│                                                            │
+│  User Actions                                              │
+│  • Approve                                                 │
+│  • Reject                                                  │
+│  • Modify                                                  │
+│  • Lock final mapping                                      │
+│                                                            │
+└────────────────────────────────────────────────────────────┘
+                            │
+                            │ REST API
+                            ▼
+┌────────────────────────────────────────────────────────────┐
+│                  API ORCHESTRATION LAYER                  │
+│                         FASTAPI                            │
+├────────────────────────────────────────────────────────────┤
+│                                                            │
+│  Tech Stack                                                │
+│  • fastapi                                                 │
+│  • uvicorn                                                 │
+│                                                            │
+│  Responsibilities                                          │
+│  • Receives frontend payload                               │
+│  • Orchestrates AI layers                                  │
+│  • Calls NLP pipeline                                      │
+│  • Calls image pipeline                                    │
+│  • Calls similarity engine                                 │
+│  • Calls rule engine                                       │
+│  • Returns unified JSON response                           │
+│                                                            │
+│  Example APIs                                              │
+│  • POST /upload                                            │
+│  • POST /map                                               │
+│  • POST /validate                                          │
+│  • POST /approve                                           │
+│                                                            │
+└────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌────────────────────────────────────────────────────────────┐
+│                  CONFIGURATION LAYER                       │
+├────────────────────────────────────────────────────────────┤
+│                                                            │
+│  Tech Stack                                                │
+│  • python-dotenv                                           │
+│                                                            │
+│  Responsibilities                                          │
+│  • Loads thresholds                                        │
+│  • Loads feature flags                                     │
+│  • AI configuration                                        │
+│  • Validation settings                                     │
+│                                                            │
+│  Example                                                   │
+│  • THRESHOLD = 0.85                                        │
+│  • ENABLE_IMAGE_AI = TRUE                                  │
+│                                                            │
+└────────────────────────────────────────────────────────────┘
+                            │
+            ┌───────────────┴────────────────┐
+            ▼                                ▼
+
+┌───────────────────────────────┐   ┌──────────────────────────────┐
+│        NLP UNDERSTANDING      │   │     IMAGE UNDERSTANDING      │
+│            LAYER              │   │            LAYER             │
+├───────────────────────────────┤   ├──────────────────────────────┤
+│                               │   │                              │
+│ Tech Stack                    │   │ Tech Stack                   │
+│ • sentence-transformers       │   │ • CLIP                       │
+│ • transformers                │   │ • torch                      │
+│ • torch                       │   │ • torchvision                │
+│ • numpy                       │   │ • opencv-python              │
+│                               │   │ • pillow                     │
+│ Responsibilities              │   │ • ftfy                       │
+│ • Semantic extraction         │   │ • regex                      │
+│ • Text embeddings             │   │ • tqdm                       │
+│ • Meaning understanding       │   │                              │
+│                               │   │ Responsibilities             │
+│ Example                       │   │ • Image preprocessing        │
+│ "Fabric Material"             │   │ • Image embeddings           │
+│ ≈ "Garment Composition"       │   │ • Image role detection       │
+│                               │   │                              │
+│                               │   │ Example                      │
+│                               │   │ shirt.jpg → HERO_IMAGE       │
+│                               │   │ swatch.png → SWATCH          │
+│                               │   │                              │
+└───────────────────────────────┘   └──────────────────────────────┘
+            │                                │
+            └───────────────┬────────────────┘
+                            ▼
+
+┌────────────────────────────────────────────────────────────┐
+│                 SIMILARITY DECISION LAYER                 │
+├────────────────────────────────────────────────────────────┤
+│                                                            │
+│  Tech Stack                                                │
+│  • scikit-learn                                            │
+│  • scipy                                                   │
+│  • numpy                                                   │
+│                                                            │
+│  Responsibilities                                          │
+│  • Cosine similarity                                       │
+│  • Candidate ranking                                       │
+│  • Threshold filtering                                     │
+│  • Confidence scoring                                      │
+│                                                            │
+│  Example                                                   │
+│                                                            │
+│  Fabric Material                                           │
+│      ↓                                                     │
+│  FABRIC_COMPOSITION (0.91)                                 │
+│                                                            │
+└────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+
+┌────────────────────────────────────────────────────────────┐
+│                   RULE VALIDATION LAYER                   │
+├────────────────────────────────────────────────────────────┤
+│                                                            │
+│  Tech Stack                                                │
+│  • business-rules                                          │
+│                                                            │
+│  Responsibilities                                          │
+│  • Mandatory field validation                              │
+│  • Dependency validation                                   │
+│  • Compliance checks                                       │
+│  • Override incorrect AI                                   │
+│                                                            │
+│  Example Rules                                             │
+│  • Fabric composition must equal 100                       │
+│  • Hero image mandatory                                    │
+│  • Country of origin required                              │
+│                                                            │
+└────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+
+┌────────────────────────────────────────────────────────────┐
+│                      LEARNING LOOP                         │
+├────────────────────────────────────────────────────────────┤
+│                                                            │
+│  Tech Stack                                                │
+│  • chromadb                                                │
+│                                                            │
+│  Responsibilities                                          │
+│  • Store embeddings                                        │
+│  • Store approved mappings                                 │
+│  • Reuse historical mappings                               │
+│  • Improve future matching                                 │
+│                                                            │
+│  Example                                                   │
+│  Fabric Material                                           │
+│      ↓                                                     │
+│  FABRIC_COMPOSITION                                        │
+│  stored for future reuse                                   │
+│                                                            │
+└────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+
+┌────────────────────────────────────────────────────────────┐
+│                       FINAL OUTPUT                         │
+├────────────────────────────────────────────────────────────┤
+│                                                            │
+│  Output                                                    │
+│  • Suggested mapping                                       │
+│  • Confidence score                                        │
+│  • Validation result                                       │
+│  • Approval status                                         │
+│  • Locked contract                                         │
+│                                                            │
+│  Example                                                   │
+│                                                            │
+│  Fabric Material                                           │
+│      ↓                                                     │
+│  FABRIC_COMPOSITION                                        │
+│  Confidence = 0.91                                         │
+│  Status = APPROVED                                         │
+│                                                            │
+└────────────────────────────────────────────────────────────┘
+```
+
+---
+
+# PRINCIPAL ARCHITECT OBSERVATIONS
+
+Your architecture now correctly includes:
+
+| Enterprise Capability       | Present |
+| --------------------------- | ------- |
+| Human-in-loop AI            | ✓       |
+| Explainable AI              | ✓       |
+| Semantic understanding      | ✓       |
+| Image understanding         | ✓       |
+| Governance rules            | ✓       |
+| Learning feedback loop      | ✓       |
+| Configurable thresholds     | ✓       |
+| Separation of concerns      | ✓       |
+| Modular AI pipeline         | ✓       |
+| Frontend/backend decoupling | ✓       |
+
+---
+
+# MOST IMPORTANT ARCHITECTURAL STRENGTH
+
+You correctly separated:
+
+| Layer            | Responsibility     |
+| ---------------- | ------------------ |
+| NLP Layer        | understanding      |
+| Similarity Layer | decisioning        |
+| Rules Layer      | governance         |
+| Human Review     | final approval     |
+| Learning Loop    | future improvement |
+
+This is how enterprise AI systems are typically structured.
+
+---
+
+# YOUR POC IS NOW EVOLVING TOWARD
+
+# “Retail Product Intelligence & Partner Onboarding Platform”
+
+rather than just:
+
+# “attribute mapping tool”
+
+That is strategically much stronger for enterprise positioning.
